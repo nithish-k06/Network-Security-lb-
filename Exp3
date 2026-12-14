@@ -1,0 +1,48 @@
+import java.io.*;
+import java.util.*;
+
+public class PacketAnalyzer {
+    public static void main(String[] args) {
+        if (args.length == 0) {
+            System.out.println(
+                "Usage: java PacketAnalyzer packets.csv");
+            return;
+        }
+
+        Map<String, Integer> protocols = new TreeMap<>();
+
+        try (BufferedReader br =
+                 new BufferedReader(new FileReader(args[0]))) {
+
+            String line;
+            br.readLine(); // Skip CSV header
+
+            while ((line = br.readLine()) != null) {
+                String[] fields = line.split(",", -1);
+
+                // Expected CSV columns:
+                // No.,Time,Source,Destination,Protocol,Length,Info
+                if (fields.length >= 6) {
+                    String protocol = fields[4].trim();
+
+                    protocols.put(protocol,
+                        protocols.getOrDefault(protocol, 0) + 1);
+                }
+            }
+
+            System.out.println("PACKET ANALYSIS");
+            int total = 0;
+
+            for (String protocol : protocols.keySet()) {
+                int count = protocols.get(protocol);
+                System.out.println(protocol + " : " + count);
+                total += count;
+            }
+
+            System.out.println("Total packets: " + total);
+
+        } catch (IOException e) {
+            System.out.println("File error: " + e.getMessage());
+        }
+    }
+}
