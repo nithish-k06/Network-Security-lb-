@@ -1,0 +1,40 @@
+import java.net.*;
+import java.util.Scanner;
+
+public class PortScanner {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter authorized target IP: ");
+        String host = sc.nextLine();
+
+        int[] ports = {22, 80, 443, 3306, 8080};
+
+        try {
+            InetAddress address = InetAddress.getByName(host);
+
+            System.out.println("Host: " + address.getHostAddress());
+            System.out.println("Reachable: " +
+                               address.isReachable(3000));
+
+            System.out.println("\nPORT SCAN RESULTS");
+
+            for (int port : ports) {
+                try (Socket socket = new Socket()) {
+                    socket.connect(
+                        new InetSocketAddress(host, port), 1000);
+
+                    System.out.println(port + " : OPEN");
+
+                } catch (Exception e) {
+                    System.out.println(port + " : CLOSED / FILTERED");
+                }
+            }
+
+        } catch (Exception e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+
+        sc.close();
+    }
+}
